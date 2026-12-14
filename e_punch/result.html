@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event results</title>
+</head>
+<body>
+  <h1 id="event"></h1>
+  <script>
+    const eventName = new URLSearchParams(window.location.search).get('event');
+    document.getElementById('event').textContent = eventName || 'Event results';
+    if (eventName) document.title = `${eventName} results`;
+  </script>
+</body>
+</html>

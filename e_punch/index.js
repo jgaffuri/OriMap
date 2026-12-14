@@ -13,7 +13,29 @@ fetch(url)
     if (data.ok === false) throw new Error(data.error || 'Request failed');
     (Array.isArray(data.events) ? data.events : []).forEach(event => {
       const item = document.createElement('li');
-      item.textContent = event.name;
+      const link = document.createElement('a');
+      const destination = new URL('result.html', window.location.href);
+      destination.searchParams.set('event', event.name);
+      link.href = destination.href;
+      const name = document.createElement('span');
+      name.textContent = event.name;
+      link.appendChild(name);
+
+      if (event.created) {
+        const created = new Date(event.created);
+        if (!Number.isNaN(created.getTime())) {
+          const date = document.createElement('time');
+          date.dateTime = created.toISOString();
+          date.textContent = ` — ${new Intl.DateTimeFormat(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          }).format(created)}`;
+          link.appendChild(date);
+        }
+      }
+
+      item.appendChild(link);
       list.appendChild(item);
     });
   })
