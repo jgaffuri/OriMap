@@ -2,6 +2,7 @@ const url = new URL('https://script.google.com/macros/s/AKfycby7PatMGIFK4qRlvW3m
 url.searchParams.set('token', 'EPUNCH_SECRET_2026');
 url.searchParams.set('action', 'events');
 
+const statusElement = document.getElementById('status');
 const list = document.getElementById('events');
 
 fetch(url)
@@ -11,7 +12,8 @@ fetch(url)
   })
   .then(data => {
     if (data.ok === false) throw new Error(data.error || 'Request failed');
-    (Array.isArray(data.events) ? data.events : []).forEach(event => {
+    statusElement.textContent = `${data.events.length} events`;
+    data.events.forEach(event => {
       const item = document.createElement('li');
       const link = document.createElement('a');
       const destination = new URL('result.html', window.location.href);
@@ -40,7 +42,5 @@ fetch(url)
     });
   })
   .catch(error => {
-    const item = document.createElement('li');
-    item.textContent = `Unable to load events: ${error.message}`;
-    list.appendChild(item);
+    statusElement.textContent = `Unable to load events: ${error.message}`;
   });

@@ -24,17 +24,14 @@ async function loadEventResults() {
   try {
     const eventData = await request({ action: 'event_results', eventId: eventId });
 
-    console.log('Event data:', eventData);
-
     const eventName = eventData.event.name
     heading.textContent = eventName;
     document.title = `${eventName} results`;
-
-    const files = eventData.files
+    statusElement.textContent = eventData.files.length ? eventData.files.length + " participants" : 'No finisher yet.';
 
     const participants = {}
 
-    files.forEach(file => {
+    eventData.files.forEach(file => {
       let a = file.name.slice(eventName.length + 1)
       a = a.split("_")
       const circuit = a[0]
@@ -47,9 +44,6 @@ async function loadEventResults() {
       filesList.appendChild(item);
     });
 
-    console.log('Participants:', participants);
-
-    statusElement.textContent = files.length ? files.length + " participants" : 'No finisher yet.';
   } catch (error) {
     statusElement.textContent = `Unable to load files: ${error.message}`;
   }
