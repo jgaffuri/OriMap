@@ -6,11 +6,9 @@
   <title>Event results</title>
 </head>
 <body>
-  <h1 id="event"></h1>
-  <script>
-    const eventName = new URLSearchParams(window.location.search).get('event');
-    document.getElementById('event').textContent = eventName || 'Event results';
-    if (eventName) document.title = `${eventName} results`;
-  </script>
+  <h1 id="event">Event results</h1>
+  <p id="status" role="status">Loading files…</p>
+  <ul id="files"></ul>
+  <script src="result.js"></script>
 </body>
 </html>

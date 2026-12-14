@@ -15,7 +15,8 @@ fetch(url)
       const item = document.createElement('li');
       const link = document.createElement('a');
       const destination = new URL('result.html', window.location.href);
-      destination.searchParams.set('event', event.name);
+      destination.searchParams.set('eventName', event.name);
+      destination.searchParams.set('eventId', event.id);
       link.href = destination.href;
       const name = document.createElement('span');
       name.textContent = event.name;
