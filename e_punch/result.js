@@ -33,8 +33,13 @@ async function loadEventResults() {
     const files = eventData.files
 
     files.forEach(file => {
+      let a = file.name.slice(eventName.length + 1)
+      a = a.split("_")
+      const circuit = a[0]
+      a = a.slice(1, -3);
+      const runner = a.join("_")
       const item = document.createElement('li');
-      item.textContent = file.name;
+      item.textContent = circuit + " - " + runner + " - " + file.name;
       filesList.appendChild(item);
     });
 
