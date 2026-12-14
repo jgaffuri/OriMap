@@ -1,7 +1,6 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycby7PatMGIFK4qRlvW3mP1qNtT4-21xnU07W6OBRkD8QPFc00RDQ_Te_J5mPkHt2lcXa/exec';
 const TOKEN = 'EPUNCH_SECRET_2026';
 const eventId = new URLSearchParams(window.location.search).get('eventId');
-const eventName = new URLSearchParams(window.location.search).get('eventName');
 const heading = document.getElementById('event');
 const statusElement = document.getElementById('status');
 const filesList = document.getElementById('files');
@@ -20,38 +19,28 @@ function request(params) {
   });
 }
 
-// case no event specified
-if (!eventName) {
-  statusElement.textContent = 'No event was specified.';
-} else {
+async function loadEventResults() {
 
-  async function loadEventResults() {
+  try {
+    const eventData = await request({ action: 'event_results', eventId: eventId });
 
+    console.log('Event data:', eventData);
+
+    const eventName = eventData.event.name
     heading.textContent = eventName;
     document.title = `${eventName} results`;
 
-    try {
-      const eventData = await request({ action: 'event_results', eventId: eventId });
+    const files = eventData.files
 
-      const event = (Array.isArray(eventData.events) ? eventData.events : [])
-        .find(entry => entry.name === eventName);
-      if (!event) throw new Error(`Event "${eventName}" was not found`);
+    files.forEach(file => {
+      const item = document.createElement('li');
+      item.textContent = file.name;
+      filesList.appendChild(item);
+    });
 
-      const folderData = await request({ action: 'event', id: event.id });
-      const files = Array.isArray(folderData.files) ? folderData.files : [];
-
-      files.forEach(file => {
-        const item = document.createElement('li');
-        item.textContent = file.name;
-        filesList.appendChild(item);
-      });
-
-      statusElement.textContent = files.length
-        ? `${files.length} CSV ${files.length === 1 ? 'file' : 'files'}`
-        : 'No CSV files found.';
-    } catch (error) {
-      statusElement.textContent = `Unable to load files: ${error.message}`;
-    }
+    statusElement.textContent = files.length ? "" : 'No CSV files found.';
+  } catch (error) {
+    statusElement.textContent = `Unable to load files: ${error.message}`;
   }
-  loadEventResults();
 }
+loadEventResults();
