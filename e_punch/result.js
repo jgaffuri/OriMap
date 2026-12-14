@@ -43,7 +43,7 @@ async function loadEventResults() {
       filesList.appendChild(item);
     });
 
-    statusElement.textContent = files.length ? "" : 'No CSV files found.';
+    statusElement.textContent = files.length ? files.length + " participants" : 'No CSV files found.';
   } catch (error) {
     statusElement.textContent = `Unable to load files: ${error.message}`;
   }
