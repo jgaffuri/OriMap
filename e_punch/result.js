@@ -10,7 +10,7 @@ function request(params) {
   const url = new URL(API_URL);
   url.searchParams.set('token', TOKEN);
   Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
-
+  //console.log(`Requesting ${url.href}`);
   return fetch(url).then(response => {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
