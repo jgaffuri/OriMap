@@ -32,7 +32,7 @@ async function loadEventResults() {
 
     const files = eventData.files
 
-    //const participants = {}
+    const participants = {}
 
     files.forEach(file => {
       let a = file.name.slice(eventName.length + 1)
@@ -40,14 +40,14 @@ async function loadEventResults() {
       const circuit = a[0]
       a = a.slice(1, -3);
       const runner = a.join("_")
-      //participants[file.id]({ circuit, runner })
+      participants[file.id] = { circuit, runner }
 
       const item = document.createElement('li');
-      item.textContent = circuit + " - " + runner + " - ";
+      item.textContent = circuit + " - " + runner;
       filesList.appendChild(item);
     });
 
-    //console.log('Participants:', participants);
+    console.log('Participants:', participants);
 
     statusElement.textContent = files.length ? files.length + " participants" : 'No finisher yet.';
   } catch (error) {
