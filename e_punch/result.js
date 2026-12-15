@@ -36,7 +36,7 @@ async function loadEventResults() {
       a = a.split("_")
       const circuit = a[0]
       a = a.slice(1, -3);
-      const runner = a.join("_")
+      const runner = a.join(" ")
       participants[file.id] = { circuit, runner }
 
       const item = document.createElement('li');
