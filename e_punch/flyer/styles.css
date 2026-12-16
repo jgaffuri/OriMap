@@ -266,14 +266,13 @@
 
     .scan-demo {
       display: grid;
-      grid-template-columns: minmax(220px, 0.75fr) minmax(0, 1.25fr);
-      align-items: center;
-      gap: 18px;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
     }
 
-    .scan-demo img {
+    .scan-demo-image {
       display: block;
-      width: 100%;
+      width: min(100%, 420px);
       max-height: 280px;
       object-fit: contain;
       border: 1px solid var(--line);
@@ -337,7 +336,7 @@
         min-height: 0;
       }
 
-      .scan-demo img {
+      .scan-demo-image {
         max-height: 220px;
       }
     }
