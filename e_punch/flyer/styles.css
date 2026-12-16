@@ -195,6 +195,18 @@
       border-radius: 10px;
     }
 
+    .venue-photos {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .venue-photos img {
+      max-height: 240px;
+      object-fit: contain;
+    }
+
     .venue-address {
       margin: 0;
       padding: 16px;
@@ -225,6 +237,16 @@
       border: 1px solid var(--line);
       border-radius: 10px;
       background: #fbfdfb;
+    }
+
+    .steps img {
+      display: block;
+      width: min(100%, 220px);
+      max-height: 165px;
+      margin: 12px auto 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      object-fit: contain;
     }
 
     .steps li::before {
@@ -291,6 +313,10 @@
       .steps,
       .venue,
       .scan-demo {
+        grid-template-columns: 1fr;
+      }
+
+      .venue-photos {
         grid-template-columns: 1fr;
       }
 
