@@ -3,7 +3,7 @@
 
     const heading = document.getElementById('event');
     const statusElement = document.getElementById('status');
-    const detail = document.getElementById('detail');
+    const mainElt = document.getElementById('main');
 
     function formatSplitTime(seconds) {
         const rounded = Math.round(seconds);
@@ -73,7 +73,7 @@
             }
             cou = xmlToObj(cou.documentElement)
 
-            detail.textContent = "";
+            mainElt.textContent = "";
 
             const classResults = asArray(res.ClassResult);
             const courses = new Map();
@@ -157,7 +157,7 @@
                             previousTime = row.time;
                         }
                     } else if (row.category === 1) {
-                        rank = "PM";
+                        rank = "MP";
                     } else {
                         rank = shortStatus(row.status);
                     }
@@ -221,7 +221,7 @@
 
                     const timeCell = document.createElement("td");
                     timeCell.className = "detail-time-cell";
-                    timeCell.textContent = row.category === 1 ? "PM" :
+                    timeCell.textContent = row.category === 1 ? "MP" :
                         row.category === 0 ? formatSplitTime(row.time) :
                             shortStatus(row.status);
                     detailRow.appendChild(timeCell);
@@ -310,7 +310,7 @@
                 detailTable.appendChild(detailBody);
                 scroll.appendChild(detailTable);
                 detailSection.appendChild(scroll);
-                detail.appendChild(detailSection);
+                mainElt.appendChild(detailSection);
             });
 
             const participantLabel = participantCount === 1 ? "participant" : "participants";

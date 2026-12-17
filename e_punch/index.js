@@ -12,9 +12,9 @@ fetch(url)
   })
   .then(data => {
     if (data.ok === false) throw new Error(data.error || 'Request failed');
-    statusElement.textContent = `${data.events.length} events`;
+    statusElement.textContent = "";
     data.events.forEach(event => {
-      const item = document.createElement('li');
+      const item = document.createElement('p');
       const link = document.createElement('a');
       const destination = new URL('result.html', window.location.href);
       destination.searchParams.set('event', event.name);
