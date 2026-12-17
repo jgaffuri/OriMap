@@ -23,20 +23,6 @@ fetch(url)
       name.textContent = event.name;
       link.appendChild(name);
 
-      if (event.created) {
-        const created = new Date(event.created);
-        if (!Number.isNaN(created.getTime())) {
-          const date = document.createElement('time');
-          date.dateTime = created.toISOString();
-          date.textContent = ` — ${new Intl.DateTimeFormat(undefined, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-          }).format(created)}`;
-          link.appendChild(date);
-        }
-      }
-
       item.appendChild(link);
       list.appendChild(item);
     });
