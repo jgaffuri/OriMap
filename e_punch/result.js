@@ -15,12 +15,17 @@
     document.title = `${eventName} results`;
     statusElement.textContent = "Loading results...";
 
-    const url = new URL(GAPP_URL);
-    url.searchParams.set('token', TOKEN);
-    url.searchParams.set('action', 'resxml');
-    url.searchParams.set('event', eventName);
+    const urlRes = new URL(GAPP_URL);
+    urlRes.searchParams.set('token', TOKEN);
+    urlRes.searchParams.set('action', 'resxml');
+    urlRes.searchParams.set('event', eventName);
 
-    fetch(url)
+    const urlCourse = new URL(GAPP_URL);
+    urlRes.searchParams.set('token', TOKEN);
+    urlRes.searchParams.set('action', 'coursexml');
+    urlRes.searchParams.set('event', eventName);
+
+    fetch(urlRes)
         .then(response => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             return response.json();
