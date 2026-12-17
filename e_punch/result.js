@@ -2,6 +2,40 @@ const url = new URL('https://script.google.com/macros/s/AKfycby7PatMGIFK4qRlvW3m
 const TOKEN = 'EPUNCH_SECRET_2026';
 
 
+// convert XML to javascript object
+function xmlToObj(node) {
+    const obj = {};
+
+    // Attributes
+    if (node.attributes) {
+        for (const attr of node.attributes) {
+            obj[`@${attr.name}`] = attr.value;
+        }
+    }
+
+    // Children
+    const elements = [...node.children];
+    if (elements.length === 0) {
+        const text = node.textContent.trim();
+        return Object.keys(obj).length ? { ...obj, "#text": text } : text;
+    }
+
+    for (const child of elements) {
+        const value = xmlToObj(child);
+        if (obj[child.nodeName] === undefined) {
+            obj[child.nodeName] = value;
+        } else {
+            if (!Array.isArray(obj[child.nodeName])) obj[child.nodeName] = [obj[child.nodeName]];
+            obj[child.nodeName].push(value);
+        }
+    }
+    return obj;
+}
+
+
+
+
+
 (() => {
     const eventName = new URLSearchParams(window.location.search).get('event');
 
@@ -32,10 +66,25 @@ const TOKEN = 'EPUNCH_SECRET_2026';
             if (data.ok === false) throw new Error(data.error || 'Request failed');
 
             statusElement.textContent = "Results loaded";
-            main.textContent = data.xml;
+
+            //parse xml data
+            const parser = new DOMParser();
+            let res = parser.parseFromString(data.xml, "application/xml");
+            res = xmlToObj(res.documentElement)
+
+            // TODO: orienteering event results are described in the "res" variable. The format is based on IOF-XML standard which was transformed into a javascript object with xmlToObj function.
+            // I need to show the content of this result in the div id="main".
+            // there should be one sub-div per ClassResult
+            // for each, show first a summary: the ranking with the participants ordered by ranking (from faster to slower). Each row should contain the name of the runner, then its total time. The participants with at least a missing control should be shown in the end with "MP" instead of their time, for Missing Point.
+            // show these summaries for all ClassResult.
+
+            // TODO: show in the status the total number of participants XXX and the total number of control punches YYY.
+            statusElement.textContent = "XXX participants have punched YYY controls.";
         })
         .catch(error => {
             statusElement.textContent = `Unable to load results: ${error.message}`;
         });
 
 })()
+
+
