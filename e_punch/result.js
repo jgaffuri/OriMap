@@ -47,8 +47,14 @@
         }),
     ])
         .then(([res, cou]) => {
-            if (res.ok === false) throw new Error(res.error || 'Request failed');
-            if (cou.ok === false) throw new Error(cou.error || 'Request failed');
+            if (cou.ok === false) {
+                statusElement.textContent = `Could not retrieve course description`;
+                throw new Error(cou.error || 'Request failed')
+            }
+            if (res.ok === false) {
+                statusElement.textContent = `Could not retrieve results data`;
+                throw new Error(res.error || 'Request failed');
+            }
 
             statusElement.textContent = "Results loaded";
 
@@ -176,10 +182,10 @@
                     "detail-start-column",
                     ...controls.map(() => "detail-control-column"),
                     "detail-finish-column"].forEach(className => {
-                    const column = document.createElement("col");
-                    column.className = className;
-                    colgroup.appendChild(column);
-                });
+                        const column = document.createElement("col");
+                        column.className = className;
+                        colgroup.appendChild(column);
+                    });
                 detailTable.appendChild(colgroup);
 
                 const detailHead = document.createElement("thead");
@@ -187,14 +193,14 @@
 
                 ["Rank", "Name", "Time", "Start", ...controls.map(control =>
                     `${control.number} (${control.code})`), "Finish"].forEach((label, index) => {
-                    const cell = document.createElement("th");
-                    cell.scope = "col";
-                    if (index === 0) cell.className = "detail-rank-cell";
-                    if (index === 1) cell.className = "detail-name-cell";
-                    if (index === 2) cell.className = "detail-time-cell";
-                    cell.textContent = label;
-                    detailHeaderRow.appendChild(cell);
-                });
+                        const cell = document.createElement("th");
+                        cell.scope = "col";
+                        if (index === 0) cell.className = "detail-rank-cell";
+                        if (index === 1) cell.className = "detail-name-cell";
+                        if (index === 2) cell.className = "detail-time-cell";
+                        cell.textContent = label;
+                        detailHeaderRow.appendChild(cell);
+                    });
                 detailHead.appendChild(detailHeaderRow);
                 detailTable.appendChild(detailHead);
 
@@ -314,7 +320,12 @@
                 `${participantCount} ${participantLabel} ${participantVerb} punched ${controlPunchCount} ${punchLabel}.`;
         })
         .catch(error => {
-            statusElement.textContent = `Unable to load results: ${error.message}`;
+            if (error.message == "course file not in folder")
+                statusElement.textContent = `No course information.`;
+            else if (error.message == "result file not in folder")
+                statusElement.textContent = `No result (yet).`;
+            else
+                statusElement.textContent = `Unable to load results: ${error.message}`;
         });
 
 })()
