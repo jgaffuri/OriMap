@@ -2,7 +2,6 @@ const statusElement = document.getElementById('status');
 const list = document.getElementById('events');
 
 const url = new URL(GAPP_URL);
-url.searchParams.set('token', TOKEN);
 url.searchParams.set('action', 'events');
 
 fetch(url)

@@ -30,12 +30,10 @@
     statusElement.textContent = "Loading results...";
 
     const urlRes = new URL(GAPP_URL);
-    urlRes.searchParams.set('token', TOKEN);
     urlRes.searchParams.set('action', 'resxml');
     urlRes.searchParams.set('event', eventName);
 
     const urlCourse = new URL(GAPP_URL);
-    urlCourse.searchParams.set('token', TOKEN);
     urlCourse.searchParams.set('action', 'coursexml');
     urlCourse.searchParams.set('event', eventName);
 
@@ -327,7 +325,7 @@
             if (error.message == "course file not in folder")
                 statusElement.textContent = `No course information.`;
             else if (error.message == "result file not in folder")
-                statusElement.textContent = `No result (yet).`;
+                statusElement.textContent = `No runner has arrived (yet).`;
             else
                 statusElement.textContent = `Unable to load results: ${error.message}`;
         });
