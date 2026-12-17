@@ -60,6 +60,10 @@ td:last-child {
   width: 4.5rem;
 }
 
+.detail-rank-cell {
+  font-variant-numeric: tabular-nums;
+}
+
 .detail-table th,
 .detail-table td {
   padding: 0.25rem 0.4rem;
@@ -67,11 +71,14 @@ td:last-child {
   white-space: nowrap;
 }
 
+.detail-table .detail-name-cell {
+  text-align: left;
+}
+
 .detail-table th:first-child,
 .detail-table td:first-child {
   position: sticky;
   left: 0;
-  text-align: left;
   background: white;
 }
 

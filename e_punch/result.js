@@ -172,17 +172,18 @@
                             previousTime = row.time;
                         }
                     } else if (row.category === 1) {
-                        rank = "MP";
+                        rank = "PM";
                     } else {
                         rank = shortStatus(row.status);
                     }
+                    row.rank = rank;
 
                     const rankCell = document.createElement("td");
                     rankCell.textContent = rank;
                     const nameCell = document.createElement("td");
                     nameCell.textContent = row.name;
                     const timeCell = document.createElement("td");
-                    timeCell.textContent = row.category === 1 ? "MP" :
+                    timeCell.textContent = row.category === 1 ? "PM" :
                         row.category === 0 ? formatTime(row.time) :
                             shortStatus(row.status);
 
@@ -208,7 +209,8 @@
                 detailTable.className = "detail-table";
 
                 const colgroup = document.createElement("colgroup");
-                ["detail-name-column", "detail-start-column",
+                ["detail-control-column", "detail-name-column", "detail-control-column",
+                    "detail-start-column",
                     ...controls.map(() => "detail-control-column"),
                     "detail-finish-column"].forEach(className => {
                     const column = document.createElement("col");
@@ -220,10 +222,12 @@
                 const detailHead = document.createElement("thead");
                 const detailHeaderRow = document.createElement("tr");
 
-                ["Name", "Start", ...controls.map(control =>
-                    `${control.number} (${control.code})`), "Finish"].forEach(label => {
+                ["Rank", "Name", "Time", "Start", ...controls.map(control =>
+                    `${control.number} (${control.code})`), "Finish"].forEach((label, index) => {
                     const cell = document.createElement("th");
                     cell.scope = "col";
+                    if (index === 0) cell.className = "detail-rank-cell";
+                    if (index === 1) cell.className = "detail-name-cell";
                     cell.textContent = label;
                     detailHeaderRow.appendChild(cell);
                 });
@@ -234,10 +238,22 @@
                 rows.forEach(row => {
                     const detailRow = document.createElement("tr");
 
+                    const rankCell = document.createElement("td");
+                    rankCell.className = "detail-rank-cell";
+                    rankCell.textContent = row.rank;
+                    detailRow.appendChild(rankCell);
+
                     const nameCell = document.createElement("th");
                     nameCell.scope = "row";
+                    nameCell.className = "detail-name-cell";
                     nameCell.textContent = row.name;
                     detailRow.appendChild(nameCell);
+
+                    const timeCell = document.createElement("td");
+                    timeCell.textContent = row.category === 1 ? "PM" :
+                        row.category === 0 ? formatSplitTime(row.time) :
+                            shortStatus(row.status);
+                    detailRow.appendChild(timeCell);
 
                     const startCell = document.createElement("td");
                     const startTime = textOf(row.result.StartTime);
