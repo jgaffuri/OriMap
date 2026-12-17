@@ -42,9 +42,9 @@ td:last-child {
 }
 
 .detail-table {
-  --rank-column-width: 4.5rem;
-  --name-column-width: 10rem;
-  --time-column-width: 4.5rem;
+  --rank-column-width: 2.5rem;
+  --name-column-width: 7rem;
+  --time-column-width: 4rem;
   border-collapse: separate;
   border-spacing: 0;
   width: max-content;
@@ -58,6 +58,10 @@ td:last-child {
 
 .detail-name-column {
   width: var(--name-column-width);
+}
+
+.detail-time-column {
+  width: var(--time-column-width);
 }
 
 .detail-start-column,
@@ -80,12 +84,14 @@ td:last-child {
 
 .detail-table th,
 .detail-table td {
-  padding: 0.25rem 0.4rem;
+  padding: 0.25rem 0.2rem;
   text-align: center;
   white-space: nowrap;
 }
 
 .detail-table .detail-name-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-align: left;
 }
 

@@ -181,7 +181,7 @@
                 detailTable.className = "detail-table";
 
                 const colgroup = document.createElement("colgroup");
-                ["detail-rank-column", "detail-name-column", "detail-control-column",
+                ["detail-rank-column", "detail-name-column", "detail-time-column",
                     "detail-start-column",
                     ...controls.map(() => "detail-control-column"),
                     "detail-finish-column"].forEach(className => {
@@ -220,6 +220,7 @@
                     nameCell.scope = "row";
                     nameCell.className = "detail-name-cell";
                     nameCell.textContent = row.name;
+                    nameCell.title = row.name;
                     detailRow.appendChild(nameCell);
 
                     const timeCell = document.createElement("td");
