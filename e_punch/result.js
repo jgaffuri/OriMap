@@ -3,7 +3,6 @@
 
     const heading = document.getElementById('event');
     const statusElement = document.getElementById('status');
-    const main = document.getElementById('main');
     const detail = document.getElementById('detail');
 
     function formatSplitTime(seconds) {
@@ -64,7 +63,6 @@
             }
             cou = xmlToObj(cou.documentElement)
 
-            main.textContent = "";
             detail.textContent = "";
 
             const classResults = asArray(res.ClassResult);
@@ -97,26 +95,6 @@
                         .filter(control => control.code)
                     : [];
 
-                const pane = document.createElement("div");
-                pane.className = "class-result";
-
-                const heading = document.createElement("h2");
-                heading.textContent = className;
-                pane.appendChild(heading);
-
-                const table = document.createElement("table");
-                const thead = document.createElement("thead");
-                const headerRow = document.createElement("tr");
-                ["Rank", "Name", "Time"].forEach(label => {
-                    const header = document.createElement("th");
-                    header.scope = "col";
-                    header.textContent = label;
-                    headerRow.appendChild(header);
-                });
-                thead.appendChild(headerRow);
-                table.appendChild(thead);
-
-                const tbody = document.createElement("tbody");
                 const people = asArray(classResult.PersonResult);
 
                 const rows = people.map(personResult => {
@@ -141,7 +119,6 @@
                         name: personName(personResult),
                         result,
                         time,
-                        missing,
                         status,
                         category,
                         providedPosition: textOf(result.Position)
@@ -158,8 +135,6 @@
                 let previousTime = null;
                 let previousRank = 0;
                 rows.forEach((row, index) => {
-                    const tr = document.createElement("tr");
-
                     let rank;
                     if (row.category === 0) {
                         if (/^\d+$/.test(row.providedPosition)) {
@@ -177,29 +152,13 @@
                         rank = shortStatus(row.status);
                     }
                     row.rank = rank;
-
-                    const rankCell = document.createElement("td");
-                    rankCell.textContent = rank;
-                    const nameCell = document.createElement("td");
-                    nameCell.textContent = row.name;
-                    const timeCell = document.createElement("td");
-                    timeCell.textContent = row.category === 1 ? "PM" :
-                        row.category === 0 ? formatTime(row.time) :
-                            shortStatus(row.status);
-
-                    tr.append(rankCell, nameCell, timeCell);
-                    tbody.appendChild(tr);
                 });
-
-                table.appendChild(tbody);
-                pane.appendChild(table);
-                main.appendChild(pane);
 
                 const detailSection = document.createElement("section");
                 detailSection.className = "detail-class-result";
 
-                const detailHeading = document.createElement("h3");
-                detailHeading.textContent = `${className} — splits`;
+                const detailHeading = document.createElement("h2");
+                detailHeading.textContent = className;
                 detailSection.appendChild(detailHeading);
 
                 const scroll = document.createElement("div");
