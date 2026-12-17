@@ -35,19 +35,26 @@
             return response.json();
         }),
     ])
-        .then(([resultatData, courseData]) => {
-            if (resultatData.ok === false) throw new Error(resultatData.error || 'Request failed');
-            if (courseData.ok === false) throw new Error(courseData.error || 'Request failed');
+        .then(([res, cou]) => {
+            if (res.ok === false) throw new Error(res.error || 'Request failed');
+            if (cou.ok === false) throw new Error(cou.error || 'Request failed');
 
             statusElement.textContent = "Results loaded";
 
             //parse xml data
             const parser = new DOMParser();
-            let res = parser.parseFromString(resultatData.xml, "application/xml");
+
+            res = parser.parseFromString(res.xml, "application/xml");
             if (res.querySelector("parsererror")) {
                 throw new Error("The event results contain invalid XML.");
             }
             res = xmlToObj(res.documentElement)
+
+            cou = parser.parseFromString(cou.xml, "application/xml");
+            if (cou.querySelector("parsererror")) {
+                throw new Error("The event courses contain invalid XML.");
+            }
+            cou = xmlToObj(cou.documentElement)
 
             main.textContent = "";
 
