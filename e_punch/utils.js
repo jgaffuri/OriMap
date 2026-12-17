@@ -60,13 +60,18 @@ function attribute(obj, name) {
 function personName(personResult) {
     const person = personResult.Person;
     const name = person && person.Name;
+    let fullName;
     if (name && typeof name === "object") {
         const given = textOf(name.Given);
         const family = textOf(name.Family);
-        return [given, family].filter(Boolean).join(" ") ||
-            textOf(name["#text"]) || "Unknown participant";
+        fullName = [given, family].filter(Boolean).join(" ") ||
+            textOf(name["#text"]);
+    } else {
+        fullName = textOf(name);
     }
-    return textOf(name) || "Unknown participant";
+
+    if (!fullName) return "Unknown participant";
+    return fullName[0].toUpperCase() + fullName.slice(1);
 }
 
 function statusOf(result) {

@@ -250,7 +250,7 @@
                         const cell = document.createElement("td");
                         const cumulative = splits.get(control.code);
 
-                        if (row.category !== 1 && cumulative !== undefined) {
+                        if (cumulative !== undefined) {
                             const legTime = previousControlWasTimed
                                 ? cumulative - previousCumulative
                                 : null;
@@ -286,7 +286,7 @@
 
                     const finishCell = document.createElement("td");
                     const finishTime = secondsOf(row.result);
-                    if (row.category !== 1 && finishTime !== null) {
+                    if (finishTime !== null) {
                         const legTime = previousControlWasTimed
                             ? finishTime - previousCumulative
                             : null;
