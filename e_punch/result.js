@@ -4,6 +4,14 @@
     const heading = document.getElementById('event');
     const statusElement = document.getElementById('status');
     const main = document.getElementById('main');
+    const detail = document.getElementById('detail');
+
+    function formatSplitTime(seconds) {
+        const rounded = Math.round(seconds);
+        const minutes = Math.floor(rounded / 60);
+        const remainder = rounded % 60;
+        return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+    }
 
     if (!eventName) {
         statusElement.textContent = "Missing event name";
@@ -57,8 +65,16 @@
             cou = xmlToObj(cou.documentElement)
 
             main.textContent = "";
+            detail.textContent = "";
 
             const classResults = asArray(res.ClassResult);
+            const courses = new Map();
+            asArray(cou.RaceCourseData).forEach(raceCourseData => {
+                asArray(raceCourseData.Course).forEach(course => {
+                    const name = textOf(course.Name);
+                    if (name) courses.set(name, course);
+                });
+            });
             let participantCount = 0;
             let controlPunchCount = 0;
 
@@ -68,6 +84,18 @@
                     textOf(classResult.Class && classResult.Class.Id) ||
                     textOf(classResult.Name) ||
                     "Class";
+                const courseName = textOf(classResult.Course && classResult.Course.Name) ||
+                    className;
+                const course = courses.get(courseName);
+                const controls = course
+                    ? asArray(course.CourseControl)
+                        .filter(courseControl => attribute(courseControl, "type").toLowerCase() === "control")
+                        .map((courseControl, index) => ({
+                            code: textOf(courseControl.Control),
+                            number: textOf(courseControl.MapText) || String(index + 1)
+                        }))
+                        .filter(control => control.code)
+                    : [];
 
                 const pane = document.createElement("div");
                 pane.className = "class-result";
@@ -111,6 +139,7 @@
 
                     return {
                         name: personName(personResult),
+                        result,
                         time,
                         missing,
                         status,
@@ -164,6 +193,137 @@
                 table.appendChild(tbody);
                 pane.appendChild(table);
                 main.appendChild(pane);
+
+                const detailSection = document.createElement("section");
+                detailSection.className = "detail-class-result";
+
+                const detailHeading = document.createElement("h3");
+                detailHeading.textContent = `${className} — splits`;
+                detailSection.appendChild(detailHeading);
+
+                const scroll = document.createElement("div");
+                scroll.className = "detail-scroll";
+
+                const detailTable = document.createElement("table");
+                detailTable.className = "detail-table";
+
+                const colgroup = document.createElement("colgroup");
+                ["detail-name-column", "detail-start-column",
+                    ...controls.map(() => "detail-control-column"),
+                    "detail-finish-column"].forEach(className => {
+                    const column = document.createElement("col");
+                    column.className = className;
+                    colgroup.appendChild(column);
+                });
+                detailTable.appendChild(colgroup);
+
+                const detailHead = document.createElement("thead");
+                const detailHeaderRow = document.createElement("tr");
+
+                ["Name", "Start", ...controls.map(control =>
+                    `${control.number} (${control.code})`), "Finish"].forEach(label => {
+                    const cell = document.createElement("th");
+                    cell.scope = "col";
+                    cell.textContent = label;
+                    detailHeaderRow.appendChild(cell);
+                });
+                detailHead.appendChild(detailHeaderRow);
+                detailTable.appendChild(detailHead);
+
+                const detailBody = document.createElement("tbody");
+                rows.forEach(row => {
+                    const detailRow = document.createElement("tr");
+
+                    const nameCell = document.createElement("th");
+                    nameCell.scope = "row";
+                    nameCell.textContent = row.name;
+                    detailRow.appendChild(nameCell);
+
+                    const startCell = document.createElement("td");
+                    const startTime = textOf(row.result.StartTime);
+                    const startMatch = startTime.match(/T(\d{2}:\d{2}:\d{2})/);
+                    startCell.textContent = startMatch ? startMatch[1] : startTime;
+                    startCell.title = startTime;
+                    detailRow.appendChild(startCell);
+
+                    const splits = new Map();
+                    asArray(row.result.SplitTime).forEach(split => {
+                        if (attribute(split, "status").toLowerCase() === "additional") return;
+                        const code = textOf(split.ControlCode);
+                        const seconds = secondsOf({ Time: split.Time });
+                        if (code && seconds !== null) splits.set(code, seconds);
+                    });
+
+                    let previousCumulative = 0;
+                    let previousControlWasTimed = true;
+                    controls.forEach(control => {
+                        const cell = document.createElement("td");
+                        const cumulative = splits.get(control.code);
+
+                        if (row.category !== 1 && cumulative !== undefined) {
+                            const legTime = previousControlWasTimed
+                                ? cumulative - previousCumulative
+                                : null;
+
+                            if (legTime !== null && legTime >= 0) {
+                                const leg = document.createElement("span");
+                                leg.className = "split-leg";
+                                leg.textContent = formatSplitTime(legTime);
+                                leg.title = "Leg time";
+                                cell.appendChild(leg);
+
+                                const total = document.createElement("small");
+                                total.className = "split-total";
+                                total.textContent = formatSplitTime(cumulative);
+                                total.title = "Cumulative time";
+                                cell.appendChild(total);
+                            } else {
+                                const total = document.createElement("small");
+                                total.className = "split-total";
+                                total.textContent = formatSplitTime(cumulative);
+                                total.title = "Cumulative time; leg unavailable";
+                                cell.appendChild(total);
+                            }
+
+                            previousCumulative = cumulative;
+                            previousControlWasTimed = true;
+                        } else {
+                            previousControlWasTimed = false;
+                        }
+
+                        detailRow.appendChild(cell);
+                    });
+
+                    const finishCell = document.createElement("td");
+                    const finishTime = secondsOf(row.result);
+                    if (row.category !== 1 && finishTime !== null) {
+                        const legTime = previousControlWasTimed
+                            ? finishTime - previousCumulative
+                            : null;
+
+                        if (legTime !== null && legTime >= 0) {
+                            const leg = document.createElement("span");
+                            leg.className = "split-leg";
+                            leg.textContent = formatSplitTime(legTime);
+                            leg.title = "Leg time";
+                            finishCell.appendChild(leg);
+                        }
+
+                        const total = document.createElement("small");
+                        total.className = "split-total";
+                        total.textContent = formatSplitTime(finishTime);
+                        total.title = "Cumulative time";
+                        finishCell.appendChild(total);
+                    }
+                    detailRow.appendChild(finishCell);
+
+                    detailBody.appendChild(detailRow);
+                });
+
+                detailTable.appendChild(detailBody);
+                scroll.appendChild(detailTable);
+                detailSection.appendChild(scroll);
+                detail.appendChild(detailSection);
             });
 
             const participantLabel = participantCount === 1 ? "participant" : "participants";
