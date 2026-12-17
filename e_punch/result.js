@@ -10,10 +10,13 @@
         const hours = Math.floor(rounded / 3600);
         const minutes = Math.floor((rounded % 3600) / 60);
         const remainder = rounded % 60;
-        if (hours === 0) {
-            return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+        if (hours > 0) {
+            return `${hours}:${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
         }
-        return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+        if (minutes > 0) {
+            return `${minutes}:${String(remainder).padStart(2, "0")}`;
+        }
+        return String(remainder);
     }
 
     if (!eventName) {
