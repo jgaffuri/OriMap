@@ -1,9 +1,9 @@
-const url = new URL('https://script.google.com/macros/s/AKfycby7PatMGIFK4qRlvW3mP1qNtT4-21xnU07W6OBRkD8QPFc00RDQ_Te_J5mPkHt2lcXa/exec');
-url.searchParams.set('token', 'EPUNCH_SECRET_2026');
-url.searchParams.set('action', 'events');
-
 const statusElement = document.getElementById('status');
 const list = document.getElementById('events');
+
+const url = new URL(GAPP_URL);
+url.searchParams.set('token', TOKEN);
+url.searchParams.set('action', 'events');
 
 fetch(url)
   .then(response => {
