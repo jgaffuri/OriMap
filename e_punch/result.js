@@ -7,9 +7,13 @@
 
     function formatSplitTime(seconds) {
         const rounded = Math.round(seconds);
-        const minutes = Math.floor(rounded / 60);
+        const hours = Math.floor(rounded / 3600);
+        const minutes = Math.floor((rounded % 3600) / 60);
         const remainder = rounded % 60;
-        return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+        if (hours === 0) {
+            return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+        }
+        return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
     }
 
     if (!eventName) {
@@ -168,7 +172,7 @@
                 detailTable.className = "detail-table";
 
                 const colgroup = document.createElement("colgroup");
-                ["detail-control-column", "detail-name-column", "detail-control-column",
+                ["detail-rank-column", "detail-name-column", "detail-control-column",
                     "detail-start-column",
                     ...controls.map(() => "detail-control-column"),
                     "detail-finish-column"].forEach(className => {
@@ -187,6 +191,7 @@
                     cell.scope = "col";
                     if (index === 0) cell.className = "detail-rank-cell";
                     if (index === 1) cell.className = "detail-name-cell";
+                    if (index === 2) cell.className = "detail-time-cell";
                     cell.textContent = label;
                     detailHeaderRow.appendChild(cell);
                 });
@@ -209,6 +214,7 @@
                     detailRow.appendChild(nameCell);
 
                     const timeCell = document.createElement("td");
+                    timeCell.className = "detail-time-cell";
                     timeCell.textContent = row.category === 1 ? "PM" :
                         row.category === 0 ? formatSplitTime(row.time) :
                             shortStatus(row.status);

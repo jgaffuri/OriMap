@@ -34,17 +34,30 @@ td:last-child {
 }
 
 .detail-scroll {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
 }
 
 .detail-table {
+  --rank-column-width: 4.5rem;
+  --name-column-width: 10rem;
+  --time-column-width: 4.5rem;
+  border-collapse: separate;
+  border-spacing: 0;
   width: max-content;
   table-layout: fixed;
   font-size: 0.8rem;
 }
 
+.detail-rank-column {
+  width: var(--rank-column-width);
+}
+
 .detail-name-column {
-  width: 10rem;
+  width: var(--name-column-width);
 }
 
 .detail-start-column,
@@ -54,6 +67,11 @@ td:last-child {
 
 .detail-control-column {
   width: 4.5rem;
+}
+
+.detail-table th,
+.detail-table td {
+  box-sizing: border-box;
 }
 
 .detail-rank-cell {
@@ -71,11 +89,27 @@ td:last-child {
   text-align: left;
 }
 
-.detail-table th:first-child,
-.detail-table td:first-child {
+.detail-table .detail-rank-cell,
+.detail-table .detail-name-cell,
+.detail-table .detail-time-cell {
   position: sticky;
-  left: 0;
+  z-index: 1;
   background: white;
+}
+
+.detail-table .detail-rank-cell {
+  width: var(--rank-column-width);
+  left: 0;
+}
+
+.detail-table .detail-name-cell {
+  width: var(--name-column-width);
+  left: var(--rank-column-width);
+}
+
+.detail-table .detail-time-cell {
+  width: var(--time-column-width);
+  left: calc(var(--rank-column-width) + var(--name-column-width));
 }
 
 .split-leg,
