@@ -21,23 +21,29 @@
     urlRes.searchParams.set('event', eventName);
 
     const urlCourse = new URL(GAPP_URL);
-    urlRes.searchParams.set('token', TOKEN);
-    urlRes.searchParams.set('action', 'coursexml');
-    urlRes.searchParams.set('event', eventName);
+    urlCourse.searchParams.set('token', TOKEN);
+    urlCourse.searchParams.set('action', 'coursexml');
+    urlCourse.searchParams.set('event', eventName);
 
-    fetch(urlRes)
-        .then(response => {
+    Promise.all([
+        fetch(urlRes).then(response => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             return response.json();
-        })
-        .then(data => {
-            if (data.ok === false) throw new Error(data.error || 'Request failed');
+        }),
+        fetch(urlCourse).then(response => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+        }),
+    ])
+        .then(([resultatData, courseData]) => {
+            if (resultatData.ok === false) throw new Error(resultatData.error || 'Request failed');
+            if (courseData.ok === false) throw new Error(courseData.error || 'Request failed');
 
             statusElement.textContent = "Results loaded";
 
             //parse xml data
             const parser = new DOMParser();
-            let res = parser.parseFromString(data.xml, "application/xml");
+            let res = parser.parseFromString(resultatData.xml, "application/xml");
             if (res.querySelector("parsererror")) {
                 throw new Error("The event results contain invalid XML.");
             }
