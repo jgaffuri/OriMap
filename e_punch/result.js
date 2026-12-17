@@ -31,7 +31,7 @@ const TOKEN = 'EPUNCH_SECRET_2026';
         .then(data => {
             if (data.ok === false) throw new Error(data.error || 'Request failed');
 
-            statusElement.textContent = "TODO: show results";
+            statusElement.textContent = "Results loaded";
             main.textContent = data.xml;
         })
         .catch(error => {
