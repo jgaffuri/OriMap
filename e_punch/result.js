@@ -73,9 +73,10 @@ function xmlToObj(node) {
             res = xmlToObj(res.documentElement)
 
             // TODO: orienteering event results are described in the "res" variable. The format is based on IOF-XML standard which was transformed into a javascript object with xmlToObj function.
-            // I need to show the content of this result in the div id="main".
-            // there should be one sub-div per ClassResult
-            // for each, show first a summary: the ranking with the participants ordered by ranking (from faster to slower). Each row should contain the name of the runner, then its total time. The participants with at least a missing control should be shown in the end with "MP" instead of their time, for Missing Point.
+            // I need to show the content of this result in the div id="main". If the structure of res is too combersome, feel free to adapt the xmlToObj function if necessary.
+            // there should be one sub-div per ClassResult.
+            // for each ClassResult, show a summary only: the ranking with the participants ordered by ranking (from faster to slower of course). Each row should contain the name of the runner, then its total time. The participants with at least a missing control should be shown in the end with "MP" instead of their time, for Missing Point.
+            // implement standard way to present orienteering event results.
             // show these summaries for all ClassResult.
 
             // TODO: show in the status the total number of participants XXX and the total number of control punches YYY.
