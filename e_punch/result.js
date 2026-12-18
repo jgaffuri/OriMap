@@ -19,6 +19,36 @@
         return String(remainder);
     }
 
+    function courseDistance(course) {
+        const length = Number(textOf(course.Length));
+        if (!Number.isFinite(length) || length <= 0) return "";
+        return ` (${Number((length / 1000).toFixed(2))} km)`;
+    }
+
+    function createSection(name, course) {
+        const section = document.createElement("div");
+        section.className = "detail-class-result";
+
+        const detailHeading = document.createElement("h2");
+        detailHeading.textContent = `${name}${course ? courseDistance(course) : ""}`;
+        section.appendChild(detailHeading);
+
+        const placeholder = document.createElement("p");
+        placeholder.textContent = "Loading...";
+        section.appendChild(placeholder);
+        mainElt.appendChild(section);
+
+        return { section, detailHeading, placeholder };
+    }
+
+    function setSummary(participantCount, controlPunchCount) {
+        const participantLabel = participantCount === 1 ? "participant" : "participants";
+        const punchLabel = controlPunchCount === 1 ? "control" : "controls";
+        const participantVerb = participantCount === 1 ? "has" : "have";
+        statusElement.textContent =
+            `${participantCount} ${participantLabel} ${participantVerb} punched ${controlPunchCount} ${punchLabel}.`;
+    }
+
     if (!eventName) {
         statusElement.textContent = "Missing event name";
         throw new Error('Missing event name');
@@ -37,36 +67,20 @@
     urlCourse.searchParams.set('action', 'coursexml');
     urlCourse.searchParams.set('event', eventName);
 
-    Promise.all([
-        fetch(urlRes).then(response => {
+    const parser = new DOMParser();
+    const courses = new Map();
+    const courseSections = new Map();
+
+    fetch(urlCourse)
+        .then(response => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             return response.json();
-        }),
-        fetch(urlCourse).then(response => {
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            return response.json();
-        }),
-    ])
-        .then(([res, cou]) => {
+        })
+        .then(cou => {
             if (cou.ok === false) {
                 statusElement.textContent = `Could not retrieve course description`;
-                throw new Error(cou.error || 'Request failed')
+                throw new Error(cou.error || 'Request failed');
             }
-            if (res.ok === false) {
-                statusElement.textContent = `Could not retrieve results data`;
-                throw new Error(res.error || 'Request failed');
-            }
-
-            statusElement.textContent = "Results loaded";
-
-            //parse xml data
-            const parser = new DOMParser();
-
-            res = parser.parseFromString(res.xml, "application/xml");
-            if (res.querySelector("parsererror")) {
-                throw new Error("The event results contain invalid XML.");
-            }
-            res = xmlToObj(res.documentElement)
 
             cou = parser.parseFromString(cou.xml, "application/xml");
             if (cou.querySelector("parsererror")) {
@@ -76,14 +90,48 @@
 
             mainElt.textContent = "";
 
-            const classResults = asArray(res.ClassResult);
-            const courses = new Map();
             asArray(cou.RaceCourseData).forEach(raceCourseData => {
                 asArray(raceCourseData.Course).forEach(course => {
                     const name = textOf(course.Name);
                     if (name) courses.set(name, course);
                 });
             });
+
+            courses.forEach((course, name) => {
+                courseSections.set(name, {
+                    ...createSection(name, course),
+                    course,
+                    classCount: 0
+                });
+            });
+
+            return fetch(urlRes);
+        })
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+        })
+        .then(res => {
+            if (res.ok === false) {
+                if (res.error === "result file not in folder") {
+                    courseSections.forEach(entry => {
+                        entry.placeholder.textContent = "No runner arrived (yet).";
+                    });
+                    setSummary(0, 0);
+                    return;
+                }
+                statusElement.textContent = `Could not retrieve results data`;
+                throw new Error(res.error || 'Request failed');
+            }
+
+            res = parser.parseFromString(res.xml, "application/xml");
+            if (res.querySelector("parsererror")) {
+                throw new Error("The event results contain invalid XML.");
+            }
+            res = xmlToObj(res.documentElement);
+            statusElement.textContent = "Results loaded";
+
+            const classResults = asArray(res.ClassResult);
             let participantCount = 0;
             let controlPunchCount = 0;
 
@@ -96,6 +144,17 @@
                 const courseName = textOf(classResult.Course && classResult.Course.Name) ||
                     className;
                 const course = courses.get(courseName);
+                let sectionEntry = courseSections.get(courseName);
+                if (!sectionEntry || sectionEntry.classCount > 0) {
+                    sectionEntry = {
+                        ...createSection(course ? className : (courseName || className), course),
+                        course,
+                        classCount: 0
+                    };
+                }
+                sectionEntry.classCount++;
+                sectionEntry.detailHeading.textContent =
+                    `${className}${course ? courseDistance(course) : ""}`;
                 const controls = course
                     ? asArray(course.CourseControl)
                         .filter(courseControl => attribute(courseControl, "type").toLowerCase() === "control")
@@ -107,6 +166,10 @@
                     : [];
 
                 const people = asArray(classResult.PersonResult);
+                if (!people.length) {
+                    sectionEntry.placeholder.textContent = "No runner arrived (yet).";
+                    return;
+                }
 
                 const rows = people.map(personResult => {
                     const result = personResult.Result || {};
@@ -165,12 +228,8 @@
                     row.rank = rank;
                 });
 
-                const detailSection = document.createElement("section");
-                detailSection.className = "detail-class-result";
-
-                const detailHeading = document.createElement("h2");
-                detailHeading.textContent = className;
-                detailSection.appendChild(detailHeading);
+                sectionEntry.placeholder.remove();
+                const detailSection = sectionEntry.section;
 
                 const scroll = document.createElement("div");
                 scroll.className = "detail-scroll";
@@ -301,7 +360,6 @@
                 detailTable.appendChild(detailBody);
                 scroll.appendChild(detailTable);
                 detailSection.appendChild(scroll);
-                mainElt.appendChild(detailSection);
 
                 detailTable.style.setProperty(
                     "--rank-column-width",
@@ -313,17 +371,16 @@
                 );
             });
 
-            const participantLabel = participantCount === 1 ? "participant" : "participants";
-            const punchLabel = controlPunchCount === 1 ? "control" : "controls";
-            const participantVerb = participantCount === 1 ? "has" : "have";
-            statusElement.textContent =
-                `${participantCount} ${participantLabel} ${participantVerb} punched ${controlPunchCount} ${punchLabel}.`;
+            courseSections.forEach(entry => {
+                if (entry.classCount === 0) {
+                    entry.placeholder.textContent = "No runner arrived (yet).";
+                }
+            });
+            setSummary(participantCount, controlPunchCount);
         })
         .catch(error => {
             if (error.message == "course file not in folder")
                 statusElement.textContent = `No course information.`;
-            else if (error.message == "result file not in folder")
-                statusElement.textContent = `No runner has arrived (yet).`;
             else
                 statusElement.textContent = `Unable to load results: ${error.message}`;
         });
