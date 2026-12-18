@@ -48,24 +48,33 @@ td:last-child {
   border-spacing: 0;
   width: max-content;
   table-layout: auto;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  background: #fff;
 }
 
 .detail-table th,
 .detail-table td {
   box-sizing: border-box;
+  padding: 0.2rem 0.35rem;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .detail-rank-cell {
   font-variant-numeric: tabular-nums;
 }
 
-.detail-table th,
-.detail-table td {
-  padding: 0.25rem 0.2rem;
-  border-right: 1px solid #ddd;
-  text-align: center;
-  white-space: nowrap;
+.detail-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-weight: 600;
+  border-bottom: 2px solid #cbd5e1;
 }
 
 .detail-table .detail-name-cell {
@@ -76,8 +85,8 @@ td:last-child {
 .detail-table .detail-name-cell,
 .detail-table .detail-time-cell {
   position: sticky;
-  z-index: 1;
-  background: white;
+  z-index: 2;
+  background: #fff;
 }
 
 .detail-table .detail-rank-cell {
@@ -91,6 +100,24 @@ td:last-child {
 
 .detail-table .detail-time-cell {
   left: calc(var(--rank-column-width) + var(--name-column-width));
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-table thead .detail-rank-cell,
+.detail-table thead .detail-name-cell,
+.detail-table thead .detail-time-cell {
+  z-index: 4;
+  background: #e8eef5;
+}
+
+.detail-table tbody tr:nth-child(even) td,
+.detail-table tbody tr:nth-child(even) th {
+  background: #f8fafc;
+}
+
+.detail-table tbody tr:hover td,
+.detail-table tbody tr:hover th {
+  background: #eef4fa;
 }
 
 .split-leg,

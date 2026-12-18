@@ -222,7 +222,7 @@
                             previousTime = row.time;
                         }
                     } else if (row.category === 1) {
-                        rank = "MP";
+                        rank = "NCL";
                     } else {
                         rank = shortStatus(row.status);
                     }
@@ -248,7 +248,8 @@
                         if (index === 0) cell.className = "detail-rank-cell";
                         if (index === 1) cell.className = "detail-name-cell";
                         if (index === 2) cell.className = "detail-time-cell";
-                        cell.textContent = label;
+                        cell.textContent = index < 3 ? "" : label;
+                        if (index < 3) cell.setAttribute("aria-label", label);
                         detailHeaderRow.appendChild(cell);
                     });
                 detailHead.appendChild(detailHeaderRow);
@@ -272,7 +273,7 @@
 
                     const timeCell = document.createElement("td");
                     timeCell.className = "detail-time-cell";
-                    timeCell.textContent = row.category === 1 ? "MP" :
+                    timeCell.textContent = row.category === 1 ? "NCL" :
                         row.category === 0 ? formatSplitTime(row.time) :
                             shortStatus(row.status);
                     detailRow.appendChild(timeCell);
