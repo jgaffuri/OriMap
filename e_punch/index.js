@@ -19,7 +19,7 @@ fetch(url)
       destination.searchParams.set('event', event.name);
       link.href = destination.href;
       const name = document.createElement('span');
-      name.textContent = event.name;
+      name.textContent = event.name.replaceAll("_", " ");
       link.appendChild(name);
 
       item.appendChild(link);

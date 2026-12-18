@@ -25,7 +25,7 @@
     }
 
     // set titles
-    heading.textContent = eventName;
+    heading.textContent = eventName.replaceAll("_", " ");
     document.title = `${eventName} results`;
     statusElement.textContent = "Loading results...";
 
