@@ -34,7 +34,7 @@
         section.appendChild(detailHeading);
 
         const placeholder = document.createElement("p");
-        placeholder.textContent = "Loading...";
+        placeholder.textContent = "Loading results...";
         section.appendChild(placeholder);
         mainElt.appendChild(section);
 
@@ -57,7 +57,7 @@
     // set titles
     heading.textContent = eventName.replaceAll("_", " ");
     document.title = `${eventName} results`;
-    statusElement.textContent = "Loading results...";
+    statusElement.textContent = "Loading courses...";
 
     const urlRes = new URL(GAPP_URL);
     urlRes.searchParams.set('action', 'resxml');
@@ -105,6 +105,7 @@
                 });
             });
 
+            statusElement.textContent = "Loading results...";
             return fetch(urlRes);
         })
         .then(response => {
