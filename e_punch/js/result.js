@@ -4,6 +4,26 @@
     const heading = document.getElementById('event');
     const statusElement = document.getElementById('status');
     const mainElt = document.getElementById('main');
+    const downloadsElement = document.getElementById('downloads');
+    const downloadUrls = new Map();
+
+    function addXmlDownload(id, label, xml, suffix) {
+        const previousUrl = downloadUrls.get(id);
+        if (previousUrl) URL.revokeObjectURL(previousUrl);
+
+        const url = URL.createObjectURL(new Blob([xml], { type: "application/xml" }));
+        downloadUrls.set(id, url);
+
+        let link = document.getElementById(id);
+        if (!link) {
+            link = document.createElement("a");
+            link.id = id;
+            downloadsElement.appendChild(link);
+        }
+        link.href = url;
+        link.download = `${eventName}_${suffix}.xml`;
+        link.textContent = label;
+    }
 
     function formatSplitTime(seconds) {
         const rounded = Math.round(seconds);
@@ -82,6 +102,7 @@
                 throw new Error(cou.error || 'Request failed');
             }
 
+            addXmlDownload("course-download", "Download course XML", cou.xml, "courses");
             cou = parser.parseFromString(cou.xml, "application/xml");
             if (cou.querySelector("parsererror")) {
                 throw new Error("The event courses contain invalid XML.");
@@ -125,6 +146,7 @@
                 throw new Error(res.error || 'Request failed');
             }
 
+            addXmlDownload("result-download", "Download result XML", res.xml, "results");
             res = parser.parseFromString(res.xml, "application/xml");
             if (res.querySelector("parsererror")) {
                 throw new Error("The event results contain invalid XML.");

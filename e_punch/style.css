@@ -128,3 +128,12 @@ td:last-child {
 .split-total {
   color: #666;
 }
+
+#downloads {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding: 1rem 0;
+  border-top: 1px solid #ddd;
+}
