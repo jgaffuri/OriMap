@@ -42,35 +42,13 @@ td:last-child {
 }
 
 .detail-table {
-  --rank-column-width: 2.5rem;
-  --name-column-width: 7rem;
-  --time-column-width: 4rem;
+  --rank-column-width: 0px;
+  --name-column-width: 0px;
   border-collapse: separate;
   border-spacing: 0;
   width: max-content;
-  table-layout: fixed;
+  table-layout: auto;
   font-size: 0.8rem;
-}
-
-.detail-rank-column {
-  width: var(--rank-column-width);
-}
-
-.detail-name-column {
-  width: var(--name-column-width);
-}
-
-.detail-time-column {
-  width: var(--time-column-width);
-}
-
-.detail-start-column,
-.detail-finish-column {
-  width: 5.5rem;
-}
-
-.detail-control-column {
-  width: 4.5rem;
 }
 
 .detail-table th,
@@ -85,13 +63,12 @@ td:last-child {
 .detail-table th,
 .detail-table td {
   padding: 0.25rem 0.2rem;
+  border-right: 1px solid #ddd;
   text-align: center;
   white-space: nowrap;
 }
 
 .detail-table .detail-name-cell {
-  overflow: hidden;
-  text-overflow: ellipsis;
   text-align: left;
 }
 
@@ -104,17 +81,15 @@ td:last-child {
 }
 
 .detail-table .detail-rank-cell {
-  width: var(--rank-column-width);
+  width: auto;
   left: 0;
 }
 
 .detail-table .detail-name-cell {
-  width: var(--name-column-width);
   left: var(--rank-column-width);
 }
 
 .detail-table .detail-time-cell {
-  width: var(--time-column-width);
   left: calc(var(--rank-column-width) + var(--name-column-width));
 }
 
