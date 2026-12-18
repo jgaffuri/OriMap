@@ -33,6 +33,11 @@ td:last-child {
   margin: 2rem 0;
 }
 
+.course-summary {
+  margin: 0.25rem 0 1rem;
+  color: #666;
+}
+
 .detail-scroll {
   display: block;
   position: relative;
@@ -133,7 +138,21 @@ td:last-child {
   display: flex;
   justify-content: center;
   gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.epunch-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
   margin-top: 2rem;
   padding: 1rem 0;
   border-top: 1px solid #ddd;
+}
+
+.epunch-footer img {
+  display: block;
+  width: 48px;
+  height: auto;
 }

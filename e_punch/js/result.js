@@ -39,10 +39,21 @@
         return String(remainder);
     }
 
-    function courseDistance(course) {
+    function courseSummary(course) {
         const length = Number(textOf(course.Length));
-        if (!Number.isFinite(length) || length <= 0) return "";
-        return ` (${Number((length / 1000).toFixed(2))} km)`;
+        const controls = asArray(course.CourseControl).filter(courseControl =>
+            attribute(courseControl, "type").toLowerCase() === "control"
+        ).length;
+        const details = [];
+
+        if (Number.isFinite(length) && length > 0) {
+            details.push(`${Number((length / 1000).toFixed(2))} km`);
+        }
+        if (controls > 0) {
+            details.push(`${controls} ${controls === 1 ? "control" : "controls"}`);
+        }
+
+        return details.join(", ");
     }
 
     function createSection(name, course) {
@@ -50,8 +61,18 @@
         section.className = "detail-class-result";
 
         const detailHeading = document.createElement("h2");
-        detailHeading.textContent = `${name}${course ? courseDistance(course) : ""}`;
+        detailHeading.textContent = name;
         section.appendChild(detailHeading);
+
+        if (course) {
+            const summary = courseSummary(course);
+            if (summary) {
+                const detailText = document.createElement("p");
+                detailText.className = "course-summary";
+                detailText.textContent = summary;
+                section.appendChild(detailText);
+            }
+        }
 
         const placeholder = document.createElement("p");
         placeholder.textContent = "Loading results...";
@@ -176,8 +197,19 @@
                     };
                 }
                 sectionEntry.classCount++;
-                sectionEntry.detailHeading.textContent =
-                    `${className}${course ? courseDistance(course) : ""}`;
+                sectionEntry.detailHeading.textContent = className;
+                const courseSummaryText = course ? courseSummary(course) : "";
+                let summaryElement = sectionEntry.section.querySelector(".course-summary");
+                if (courseSummaryText) {
+                    if (!summaryElement) {
+                        summaryElement = document.createElement("p");
+                        summaryElement.className = "course-summary";
+                        sectionEntry.detailHeading.after(summaryElement);
+                    }
+                    summaryElement.textContent = courseSummaryText;
+                } else if (summaryElement) {
+                    summaryElement.remove();
+                }
                 const controls = course
                     ? asArray(course.CourseControl)
                         .filter(courseControl => attribute(courseControl, "type").toLowerCase() === "control")
