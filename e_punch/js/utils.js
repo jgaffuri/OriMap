@@ -112,6 +112,7 @@ function punchCount(result) {
                 const status = attribute(splitTime, "Status") ||
                     textOf(splitTime.Status);
                 if (status.toLowerCase().includes("missing")) return count;
+                if (status.toLowerCase().includes("additional")) return count;
             }
             return count + 1;
         }, 0);
