@@ -1,5 +1,6 @@
 (() => {
     const eventName = new URLSearchParams(window.location.search).get('event');
+    const refresh = new URLSearchParams(window.location.search).get('refresh');
 
     const heading = document.getElementById('event');
     const statusElement = document.getElementById('status');
@@ -103,6 +104,7 @@
     const urlRes = new URL(GAPP_URL);
     urlRes.searchParams.set('action', 'resxml');
     urlRes.searchParams.set('event', eventName);
+    if(refresh) urlRes.searchParams.set('refresh', refresh);
 
     const urlCourse = new URL(GAPP_URL);
     urlCourse.searchParams.set('action', 'coursexml');
