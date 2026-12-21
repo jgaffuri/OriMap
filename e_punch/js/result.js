@@ -238,7 +238,7 @@
                     const valid = !missing && !status.includes("disqual") &&
                         !status.includes("didnotfinish") && !status.includes("dnf") &&
                         !status.includes("inactive") && !status.includes("notstarted") &&
-                        !status.includes("cancel");
+                        !status.includes("cancel") && !status.includes("over");
                     const time = valid ? secondsOf(result) : null;
 
                     let category = 2;
@@ -419,19 +419,22 @@
                     });
 
                     const finishCell = document.createElement("td");
-                    const finishTime = secondsOf(row.result);
+                    const finishTime = row.category < 2 ? secondsOf(row.result) : null;
                     if (finishTime !== null) {
                         const legTime = previousControlWasTimed
                             ? finishTime - previousCumulative
                             : null;
 
+                        const leg = document.createElement("span");
+                        leg.className = "split-leg";
                         if (legTime !== null && legTime >= 0) {
-                            const leg = document.createElement("span");
-                            leg.className = "split-leg";
                             leg.textContent = formatSplitTime(legTime);
                             leg.title = "Leg time";
-                            finishCell.appendChild(leg);
+                        } else {
+                            leg.textContent = "UNK";
+                            leg.title = "Leg time unavailable";
                         }
+                        finishCell.appendChild(leg);
 
                         const total = document.createElement("small");
                         total.className = "split-total";
