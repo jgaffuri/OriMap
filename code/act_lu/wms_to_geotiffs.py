@@ -39,6 +39,7 @@ DEFAULT_LAYERS = ["2980", "2979", "3207", "3035", "3208", "3044"]
 # name -> (output dir, xmin, ymin, number of tiles in x, number of tiles in y)
 # outdir is relative to OUTDIR_BASE
 AREAS = {
+    "am_sand":            ("omap_am_sand_merge/img",                              85000, 79250, 6, 6),
     "kirchberg":            ("omap_kirchberg_merge/img",                              78500, 76250, 10, 8),
     "kirchberg_coque":      ("omap_kirchberg_merge/img_coque",                        78500, 76250, 4, 4),
     "kirchberg_arboretum":  ("omap_kirchberg_merge/img_arboretum",                    79250, 76750, 4, 4),
