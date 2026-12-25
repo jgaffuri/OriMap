@@ -34,6 +34,7 @@ PIXELS = 2500
 CRS = "EPSG:2169"
 WMS_URL = "https://wms.geoportail.lu/public_map_layers/service"
 
+
 DEFAULT_LAYERS = ["2980", "2979", "3207", "3035", "3208", "3044"]
 
 # name -> (output dir, xmin, ymin, number of tiles in x, number of tiles in y)
