@@ -481,6 +481,7 @@
                             const total = document.createElement("small");
                             total.className = "split-total";
                             const rank = row.splitRanks.get(control.code);
+                            if (rank === 1) total.style.fontWeight = "bold";
                             total.textContent = `${formatSplitTime(cumulative)}${
                                 rank === undefined ? "" : ` (${rank})`
                             }`;
@@ -528,6 +529,9 @@
 
                         const total = document.createElement("small");
                         total.className = "split-total";
+                        if (row.category === 0 && String(row.rank) === "1") {
+                            total.style.fontWeight = "bold";
+                        }
                         total.textContent = `${formatSplitTime(finishTime)}${
                             row.category === 0 ? ` (${row.rank})` : ""
                         }`;
