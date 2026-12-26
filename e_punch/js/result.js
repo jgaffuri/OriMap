@@ -40,6 +40,23 @@
         return String(remainder);
     }
 
+    function rankRowsByTime(rows, getTime, setRank) {
+        const rankedRows = rows
+            .filter(row => row.category === 0 && !row.missing &&
+                Number.isFinite(getTime(row)))
+            .sort((a, b) => getTime(a) - getTime(b));
+
+        let previousTime = null;
+        let previousRank = 0;
+        rankedRows.forEach((row, index) => {
+            const time = getTime(row);
+            const rank = time === previousTime ? previousRank : index + 1;
+            setRank(row, rank);
+            previousTime = time;
+            previousRank = rank;
+        });
+    }
+
     function courseSummary(course) {
         const length = Number(textOf(course.Length));
         const controls = asArray(course.CourseControl).filter(courseControl =>
@@ -240,11 +257,51 @@
                         !status.includes("inactive") && !status.includes("notstarted") &&
                         !status.includes("cancel") && !status.includes("over");
                     const time = valid ? secondsOf(result) : null;
+                    const splits = new Map();
+                    asArray(result.SplitTime).forEach(split => {
+                        if (attribute(split, "status").toLowerCase() === "additional") return;
+                        const code = textOf(split.ControlCode);
+                        if (!code) return;
+                        const splitStatus = attribute(split, "status") ||
+                            textOf(split.Status);
+                        const splitMissing = splitStatus.toLowerCase().includes("missing");
+                        const seconds = split.Time ? secondsOf({ Time: split.Time }) : null;
+                        splits.set(code, {
+                            missing: splitMissing,
+                            cumulative: seconds
+                        });
+                    });
 
                     let category = 2;
                     if (missing) category = 1;
                     if (!valid && !missing) category = 2;
                     if (valid && time !== null) category = 0;
+
+                    const legTimes = new Map();
+                    let previousCumulative = 0;
+                    let previousControlWasTimed = true;
+                    controls.forEach(control => {
+                        const split = splits.get(control.code);
+                        if (split && split.missing) {
+                            previousControlWasTimed = false;
+                        } else if (split && split.cumulative !== null) {
+                            const legTime = previousControlWasTimed
+                                ? split.cumulative - previousCumulative
+                                : null;
+                            if (Number.isFinite(legTime) && legTime >= 0) {
+                                legTimes.set(control.code, legTime);
+                            }
+                            previousCumulative = split.cumulative;
+                            previousControlWasTimed = true;
+                        } else {
+                            previousControlWasTimed = false;
+                        }
+                    });
+
+                    const finishTime = category < 2 ? secondsOf(result) : null;
+                    const finishLegTime = finishTime !== null && previousControlWasTimed
+                        ? finishTime - previousCumulative
+                        : null;
 
                     return {
                         name: personName(personResult),
@@ -252,7 +309,15 @@
                         time,
                         status,
                         category,
-                        providedPosition: textOf(result.Position)
+                        providedPosition: textOf(result.Position),
+                        missing,
+                        splits,
+                        legTimes,
+                        finishLegTime: finishLegTime !== null && finishLegTime >= 0
+                            ? finishLegTime
+                            : null,
+                        splitRanks: new Map(),
+                        legRanks: new Map()
                     };
                 });
 
@@ -284,6 +349,24 @@
                     }
                     row.rank = rank;
                 });
+
+                controls.forEach(control => {
+                    rankRowsByTime(
+                        rows,
+                        row => row.splits.get(control.code)?.cumulative,
+                        (row, rank) => row.splitRanks.set(control.code, rank)
+                    );
+                    rankRowsByTime(
+                        rows,
+                        row => row.legTimes.get(control.code),
+                        (row, rank) => row.legRanks.set(control.code, rank)
+                    );
+                });
+                rankRowsByTime(
+                    rows,
+                    row => row.finishLegTime,
+                    (row, rank) => row.finishLegRank = rank
+                );
 
                 sectionEntry.placeholder.remove();
                 const detailSection = sectionEntry.section;
@@ -341,26 +424,9 @@
                     startCell.title = startTime;
                     detailRow.appendChild(startCell);
 
-                    const splits = new Map();
-                    asArray(row.result.SplitTime).forEach(split => {
-                        if (attribute(split, "status").toLowerCase() === "additional") return;
-                        const code = textOf(split.ControlCode);
-                        if (!code) return;
-                        const splitStatus = attribute(split, "status") ||
-                            textOf(split.Status);
-                        const missing = splitStatus.toLowerCase().includes("missing");
-                        const seconds = split.Time ? secondsOf({ Time: split.Time }) : null;
-                        splits.set(code, {
-                            missing,
-                            cumulative: seconds
-                        });
-                    });
-
-                    let previousCumulative = 0;
-                    let previousControlWasTimed = true;
                     controls.forEach(control => {
                         const cell = document.createElement("td");
-                        const split = splits.get(control.code);
+                        const split = row.splits.get(control.code);
 
                         if (split && split.missing) {
                             const leg = document.createElement("span");
@@ -374,18 +440,20 @@
                             total.textContent = "MP";
                             total.title = "Missing punch";
                             cell.appendChild(total);
-                            previousControlWasTimed = false;
                         } else if (split && split.cumulative !== null) {
                             const cumulative = split.cumulative;
-                            const legTime = previousControlWasTimed
-                                ? cumulative - previousCumulative
-                                : null;
+                            const legTime = row.legTimes.get(control.code);
 
                             const leg = document.createElement("span");
                             leg.className = "split-leg";
-                            if (legTime !== null && legTime >= 0) {
-                                leg.textContent = formatSplitTime(legTime);
-                                leg.title = "Leg time";
+                            if (Number.isFinite(legTime) && legTime >= 0) {
+                                const rank = row.legRanks.get(control.code);
+                                leg.textContent = `${formatSplitTime(legTime)}${
+                                    rank === undefined ? "" : ` (${rank})`
+                                }`;
+                                leg.title = rank === undefined
+                                    ? "Leg time"
+                                    : `Leg time (rank ${rank})`;
                             } else {
                                 leg.textContent = "UNK";
                                 leg.title = "Leg time unavailable";
@@ -394,12 +462,14 @@
 
                             const total = document.createElement("small");
                             total.className = "split-total";
-                            total.textContent = formatSplitTime(cumulative);
-                            total.title = "Cumulative time";
+                            const rank = row.splitRanks.get(control.code);
+                            total.textContent = `${formatSplitTime(cumulative)}${
+                                rank === undefined ? "" : ` (${rank})`
+                            }`;
+                            total.title = rank === undefined
+                                ? "Cumulative time"
+                                : `Cumulative time (rank ${rank})`;
                             cell.appendChild(total);
-
-                            previousCumulative = cumulative;
-                            previousControlWasTimed = true;
                         } else {
                             const leg = document.createElement("span");
                             leg.className = "split-leg";
@@ -412,7 +482,6 @@
                             total.textContent = "UNK";
                             total.title = "Cumulative time unknown";
                             cell.appendChild(total);
-                            previousControlWasTimed = false;
                         }
 
                         detailRow.appendChild(cell);
@@ -421,15 +490,18 @@
                     const finishCell = document.createElement("td");
                     const finishTime = row.category < 2 ? secondsOf(row.result) : null;
                     if (finishTime !== null) {
-                        const legTime = previousControlWasTimed
-                            ? finishTime - previousCumulative
-                            : null;
+                        const legTime = row.finishLegTime;
 
                         const leg = document.createElement("span");
                         leg.className = "split-leg";
-                        if (legTime !== null && legTime >= 0) {
-                            leg.textContent = formatSplitTime(legTime);
-                            leg.title = "Leg time";
+                        if (Number.isFinite(legTime) && legTime >= 0) {
+                            const rank = row.finishLegRank;
+                            leg.textContent = `${formatSplitTime(legTime)}${
+                                rank === undefined ? "" : ` (${rank})`
+                            }`;
+                            leg.title = rank === undefined
+                                ? "Leg time"
+                                : `Leg time (rank ${rank})`;
                         } else {
                             leg.textContent = "UNK";
                             leg.title = "Leg time unavailable";
@@ -438,8 +510,12 @@
 
                         const total = document.createElement("small");
                         total.className = "split-total";
-                        total.textContent = formatSplitTime(finishTime);
-                        total.title = "Cumulative time";
+                        total.textContent = `${formatSplitTime(finishTime)}${
+                            row.category === 0 ? ` (${row.rank})` : ""
+                        }`;
+                        total.title = row.category === 0
+                            ? `Cumulative time (rank ${row.rank})`
+                            : "Cumulative time";
                         finishCell.appendChild(total);
                     }
                     detailRow.appendChild(finishCell);
