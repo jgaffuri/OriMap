@@ -125,6 +125,12 @@ td:last-child {
   background: #eef4fa;
 }
 
+.detail-table tbody td.detail-split-fastest,
+.detail-table tbody tr:nth-child(even) td.detail-split-fastest,
+.detail-table tbody tr:hover td.detail-split-fastest {
+  background: #dcfce7;
+}
+
 .split-leg,
 .split-total {
   display: block;

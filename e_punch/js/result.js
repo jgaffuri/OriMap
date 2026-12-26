@@ -466,6 +466,7 @@
                             leg.className = "split-leg";
                             if (Number.isFinite(legTime) && legTime >= 0) {
                                 const rank = row.legRanks.get(control.code);
+                                if (rank === 1) cell.classList.add("detail-split-fastest");
                                 leg.textContent = `${formatSplitTime(legTime)}${
                                     rank === undefined ? "" : ` (${rank})`
                                 }`;
@@ -515,6 +516,7 @@
                         leg.className = "split-leg";
                         if (Number.isFinite(legTime) && legTime >= 0) {
                             const rank = row.finishLegRank;
+                            if (rank === 1) finishCell.classList.add("detail-split-fastest");
                             leg.textContent = `${formatSplitTime(legTime)}${
                                 rank === undefined ? "" : ` (${rank})`
                             }`;
