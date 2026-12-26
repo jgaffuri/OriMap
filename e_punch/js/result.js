@@ -74,11 +74,14 @@
         return details.join(", ");
     }
 
-    function createSection(name, course) {
+    let nextSectionId = 0;
+
+    function createSection(name, course, anchorId) {
         const section = document.createElement("div");
         section.className = "detail-class-result";
 
         const detailHeading = document.createElement("h2");
+        detailHeading.id = anchorId || `result-section-${nextSectionId++}`;
         detailHeading.textContent = name;
         section.appendChild(detailHeading);
 
@@ -104,8 +107,23 @@
         const participantLabel = participantCount === 1 ? "participant" : "participants";
         const punchLabel = controlPunchCount === 1 ? "control" : "controls";
         const participantVerb = participantCount === 1 ? "has" : "have";
+        const courseCount = courses.size;
+        const courseLabel = courseCount === 1 ? "course" : "courses";
         statusElement.textContent =
-            `${participantCount} ${participantLabel} ${participantVerb} punched ${controlPunchCount} ${punchLabel}.`;
+            `${participantCount} ${participantLabel} ${participantVerb} punched ${controlPunchCount} ${punchLabel} in ${courseCount} ${courseLabel}`;
+
+        if (courseCount > 0) {
+            statusElement.append(document.createTextNode(": "));
+            Array.from(courses.keys()).forEach((name, index) => {
+                const section = courseSections.get(name);
+                if (index > 0) statusElement.append(document.createTextNode(", "));
+                const link = document.createElement("a");
+                link.href = `#${section.detailHeading.id}`;
+                link.textContent = name;
+                statusElement.append(link);
+            });
+        }
+        statusElement.append(document.createTextNode("."));
     }
 
     if (!eventName) {
@@ -160,7 +178,7 @@
 
             courses.forEach((course, name) => {
                 courseSections.set(name, {
-                    ...createSection(name, course),
+                    ...createSection(name, course, name),
                     course,
                     classCount: 0
                 });
