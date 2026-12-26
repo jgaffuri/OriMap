@@ -37,7 +37,7 @@
         if (minutes > 0) {
             return `${minutes}:${String(remainder).padStart(2, "0")}`;
         }
-        return String(remainder);
+        return `0:${String(remainder).padStart(2, "0")}`;
     }
 
     function rankRowsByTime(rows, getTime, setRank) {
