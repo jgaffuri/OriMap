@@ -400,7 +400,7 @@
 
                     const rankCell = document.createElement("td");
                     rankCell.className = "detail-rank-cell";
-                    rankCell.textContent = row.rank;
+                    rankCell.textContent = /^\d+$/.test(row.rank) ? `${row.rank}.` : row.rank;
                     detailRow.appendChild(rankCell);
 
                     const nameCell = document.createElement("th");
