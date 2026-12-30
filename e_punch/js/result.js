@@ -57,6 +57,37 @@
         });
     }
 
+    function fastestTime(rows, getTime) {
+        return rows.reduce((fastest, row) => {
+            const time = getTime(row);
+            return Number.isFinite(time) && time >= 0
+                ? Math.min(fastest, time)
+                : fastest;
+        }, Infinity);
+    }
+
+    function heatmapColor(time, fastest) {
+        if (!Number.isFinite(time) || !Number.isFinite(fastest)) return null;
+
+        const green = [220, 252, 231];
+        const red = [254, 202, 202];
+        const progress = fastest === 0
+            ? (time === 0 ? 0 : 1)
+            : Math.min(1, Math.max(0, (time / fastest - 1) / 1));
+        const color = green.map((channel, index) =>
+            Math.round(channel + (red[index] - channel) * progress)
+        );
+        return `rgb(${color.join(", ")})`;
+    }
+
+    function colorSplitCell(cell, time, fastest) {
+        const color = heatmapColor(time, fastest);
+        if (!color) return;
+
+        cell.style.backgroundColor = color;
+        if (time === fastest) cell.classList.add("detail-split-fastest");
+    }
+
     function courseSummary(course) {
         const length = Number(textOf(course.Length));
         const controls = asArray(course.CourseControl).filter(courseControl =>
@@ -385,6 +416,11 @@
                     row => row.finishLegTime,
                     (row, rank) => row.finishLegRank = rank
                 );
+                const fastestLegTimes = new Map(controls.map(control => [
+                    control.code,
+                    fastestTime(rows, row => row.legTimes.get(control.code))
+                ]));
+                const fastestFinishLegTime = fastestTime(rows, row => row.finishLegTime);
 
                 sectionEntry.placeholder.remove();
                 const detailSection = sectionEntry.section;
@@ -466,7 +502,7 @@
                             leg.className = "split-leg";
                             if (Number.isFinite(legTime) && legTime >= 0) {
                                 const rank = row.legRanks.get(control.code);
-                                if (rank === 1) cell.classList.add("detail-split-fastest");
+                                colorSplitCell(cell, legTime, fastestLegTimes.get(control.code));
                                 leg.textContent = `${formatSplitTime(legTime)}${
                                     rank === undefined ? "" : ` (${rank})`
                                 }`;
@@ -516,7 +552,7 @@
                         leg.className = "split-leg";
                         if (Number.isFinite(legTime) && legTime >= 0) {
                             const rank = row.finishLegRank;
-                            if (rank === 1) finishCell.classList.add("detail-split-fastest");
+                            colorSplitCell(finishCell, legTime, fastestFinishLegTime);
                             leg.textContent = `${formatSplitTime(legTime)}${
                                 rank === undefined ? "" : ` (${rank})`
                             }`;
