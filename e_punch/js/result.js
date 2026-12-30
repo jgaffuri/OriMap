@@ -71,9 +71,10 @@
 
         const green = [220, 252, 231];
         const red = [254, 202, 202];
+        const redThreshold = 1.5;
         const progress = fastest === 0
             ? (time === 0 ? 0 : 1)
-            : Math.min(1, Math.max(0, (time / fastest - 1) / 1));
+            : Math.min(1, Math.max(0, (time / fastest - 1) / (redThreshold - 1)));
         const color = green.map((channel, index) =>
             Math.round(channel + (red[index] - channel) * progress)
         );
