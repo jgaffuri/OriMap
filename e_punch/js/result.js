@@ -70,7 +70,7 @@
         if (!Number.isFinite(time) || !Number.isFinite(fastest)) return null;
 
         const green = [220, 252, 231];
-        const red = [254, 215, 170]; //[254, 202, 202];
+        const red = [253, 255, 150]; //[254, 215, 170]; //[254, 202, 202];
         const redThreshold = 1.5;
         const progress = fastest === 0
             ? (time === 0 ? 0 : 1)
